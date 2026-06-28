@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrustShield | Privacy-First Continuous Identity Trust Command Center</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #EE6723; /* Bank of Baroda Vibrant Orange */
+            --secondary: #003366; /* Deep Corporate Bank Blue */
+            --bg: #F4F7F9;
+            --card: #ffffff;
+            --text-main: #1A202C;
+            --text-muted: #718096;
+            --danger: #E53E3E;
+            --warning: #DD6B20;
+            --success: #38A169;
+            --info: #3182CE;
+            --border: #E2E8F0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Top Bar Header */
+        header {
+            background: var(--secondary);
+            color: white;
+            padding: 15px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        header .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        header h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 0.75px;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(56, 161, 105, 0.2);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #48BB78;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #48BB78;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(72, 187, 120, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(72, 187, 120, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(72, 187, 120, 0); }
+        }
+
+        /* Core Layout Architecture */
+        .layout-wrapper {
+            display: flex;
+            flex: 1;
+            width: 100%;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Desktop Sidebar - Left Navigation */
+        .sidebar-nav {
+            width: 260px;
+            background: white;
+            border-right: 1px solid var(--border);
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .sidebar-heading {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 8px;
+            padding-left: 12px;
+        }
+
+        .side-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .side-item:hover {
+            background: var(--bg);
+            color: var(--primary);
+        }
+
+        .side-item.active {
+            background: rgba(238, 103, 35, 0.1);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .side-item i {
+            font-style: normal;
+            font-size: 1.2rem;
+        }
+
+        /* Mobile Bottom Nav Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: white;
+            display: none;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
+            z-index: 100;
+            border-top: 1px solid var(--border);
+        }
+
+        .nav-item {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            text-decoration: none;
+            transition: 0.2s;
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .nav-item i {
+            display: block;
+            font-size: 1.3rem;
+            margin-bottom: 2px;
+            font-style: normal;
+        }
+
+        /* Main Content Workspace Container */
+        .container {
+            flex: 1;
+            padding: 24px;
+            width: 100%;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Stats Grid System */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01), 0 2px 4px -1px rgba(0,0,0,0.01);
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--primary);
+            position: relative;
+        }
+
+        .stat-card span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card h2 {
+            font-size: 1.75rem;
+            margin-top: 8px;
+            font-weight: 700;
+        }
+
+        .health-score {
+            background: linear-gradient(135deg, var(--secondary) 0%, #002244 100%);
+            color: white;
+            border-top: none;
+        }
+
+        .health-score span {
+            color: rgba(255,255,255,0.7);
+        }
+
+        /* System Alert Toasts */
+        .alert-section {
+            margin-bottom: 24px;
+        }
+
+        .alert-heading {
+            font-size: 1rem;
+            margin-bottom: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .alert-toast {
+            background: #FFF5F5;
+            border-left: 4px solid var(--danger);
+            color: #C53030;
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid rgba(229, 62, 62, 0.1);
+        }
+
+        /* Modular Work Cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-high { background: #FED7D7; color: var(--danger); }
+        .badge-med { background: #FEEBC8; color: var(--warning); }
+        .badge-low { background: #C6F6D5; color: var(--success); }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 0.9rem;
+            border-bottom: 1px dashed #EDF2F7;
+        }
+        .item-row:last-of-type {
+            border-bottom: none;
+        }
+
+        .label { color: var(--text-muted); font-weight: 500; }
+        .val { font-weight: 600; color: var(--text-main); }
+
+        /* Explainable AI (XAI) UI Integration Block */
+        .xai-container {
+            background: #F7FAFC;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin: 14px 0;
+        }
+
+        .xai-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .xai-badge-mini {
+            background: #EDF2F7;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .xai-factor {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        /* Buttons & Interface Inputs */
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px 14px;
+            border: none;
+            border-radius: 6px;
+            background: var(--secondary);
+            color: white;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-align: center;
+        }
+
+        .btn:hover { background: #002244; }
+        .btn-outline { background: transparent; border: 1px solid var(--secondary); color: var(--secondary); }
+        .btn-outline:hover { background: rgba(0,51,102,0.05); }
+        .btn-danger { background: var(--danger); }
+        .btn-danger:hover { background: #9B2C2C; }
+
+        /* Policies Range List */
+        .policy-strip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+            font-weight: 500;
+        }
+
+        /* Adaptive Responsiveness (PC Widescreen vs Mobile Split) */
+        @media (max-width: 991px) {
+            .sidebar-nav {
+                display: none; /* Hide sidebar on mobile viewports */
+            }
+            .bottom-nav {
+                display: flex; /* Active structural bottom app routing bar */
+            }
+            body {
+                padding-bottom: 75px; /* Safely prevent UI overlap */
+            }
+            .container {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <h1>TRUSTSHIELD SECURITY COMMAND</h1>
+            <div class="status-badge">
+                <span class="status-dot"></span> IDENTITY TRUST ENGINE ACTIVE
+            </div>
+        </div>
+        <div style="font-size: 0.85rem; font-weight: 500; opacity: 0.9;">DFS/BOB Security Panel Portal</div>
+    </header>
+
+    <div class="layout-wrapper">
+        
+        <!-- DESKTOP MODE SIDEBAR NAVIGATION -->
+        <nav class="sidebar-nav">
+            <div class="sidebar-heading">Core Systems</div>
+            <a href="#" class="side-item active" onclick="showScreen('home', this)"><i>🏠</i> Home Dashboard</a>
+            <a href="#" class="side-item" onclick="showScreen('security', this)"><i>🔐</i> Account ATO Engine</a>
+            <a href="#" class="side-item" onclick="showScreen('kyc', this)"><i>🪪</i> AI KYC Fraud Engine</a>
+            <a href="#" class="side-item" onclick="showScreen('insider', this)"><i>👨‍💼</i> Insider Threat Panel</a>
+            <div class="sidebar-heading" style="margin-top: 15px;">Configuration</div>
+            <a href="#" class="side-item" onclick="showScreen('settings', this)"><i>⚙️</i> Dynamic Policy Rules</a>
+        </nav>
+
+        <!-- MAIN APP CONTENT PANELS -->
+        <div class="container">
+            
+            <!-- SCREEN 1: CORE DASHBOARD SUMMARY -->
+            <div id="home" class="screen active">
+                <div class="stats-grid">
+                    <div class="stat-card health-score" style="grid-column: span 1;">
+                        <span>System Trust Score Baseline</span>
+                        <h2 id="live-health" style="font-size: 2.3rem;">94%</h2>
+                        <p style="font-size: 0.75rem; opacity: 0.8; margin-top: 4px;">Dynamic System Status: Continuous Validation</p>
+                    </div>
+                    <div class="stat-card">
+                        <span>Sessions Monitored</span>
+                        <h2>84.2k</h2>
+                        <p style="font-size:0.7rem; color: var(--text-muted); margin-top:4px;">Continuous Behavioral Stream</p>
+                    </div>
+                    <div class="stat-card">
+                        <span>High-Risk Intercepts</span>
+                        <h2 style="color: var(--danger);">07</h2>
+                        <p style="font-size:0.7rem; color: var(--text-muted); margin-top:4px;">Flagged for Human Response</p>
+                    </div>
+                    <div class="stat-card">
+                        <span>Auto-Blocked Today</span>
+                        <h2>18</h2>
+                        <p style="font-size:0.7rem; color: var(--text-muted); margin-top:4px;">Policy Engine Enforced</p>
+                    </div>
+                </div>
+
+                <div class="alert-section">
+                    <div class="alert-heading"><span>⚠️</span> Critical Operational System Alerts</div>
+                    <div class="alert-toast">
+                        <div><strong>ATO Vector:</strong> Impossible Travel Detected Sequence (Delhi → Moscow Workflow Context for CUST-9921)</div>
+                        <span class="badge badge-high" style="margin-left: 10px;">Immediate Risk Assessment</span>
+                    </div>
+                    <div class="alert-toast" style="background: #FFFAF0; border-color: var(--warning); color: #9C4221;">
+                        <div><strong>Insider Threat:</strong> Privilege Misuse Anomaly (MGR-1248 anomalous records export volume baseline spike)</div>
+                        <span class="badge badge-med" style="margin-left: 10px;">Awaiting SOC Review</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREEN 2: ACCOUNT SECURITY / ATO DETECTION ENGINE -->
+            <div id="security" class="screen">
+                <h3 style="margin-bottom: 16px;">Continuous Session Assessment (Account Takeover Engine)</h3>
+                <div class="card-grid">
+                    <div class="card">
+                        <div>
+                            <div class="card-header">
+                                <strong>Target Identification: CUST-9921</strong>
+                                <span class="badge badge-high">Computed Risk Vector: 92%</span>
+                            </div>
+                            <div class="item-row"><span class="label">Historical Logistical Origin</span><span class="val">Mumbai, IN</span></div>
+                            <div class="item-row"><span class="label">Concurrent Execution Telemetry</span><span class="val">Moscow, RU</span></div>
+                            <div class="item-row"><span class="label">Biometric Sequence Profiling</span><span class="val">Velocity Mismatch Anomaly</span></div>
+                            
+                            <!-- Explainable AI Sub-component Block -->
+                            <div class="xai-container">
+                                <div class="xai-title">🔎 Explainable AI (SHAP Feature Attribution Context) <span class="xai-badge-mini">High Confidence</span></div>
+                                Data Vectors Driving Assessment Matrix:
+                                <div class="xai-factor">🛑 Impossible Travel Trajectory Context Met (+42% Risk Attribution)</div>
+                                <div class="xai-factor">🛑 Unfamiliar Endpoint Fingerprint Signature Match (+28% Risk Attribution)</div>
+                            </div>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-danger" onclick="takeAction('Session Terminated and Token Evicted')">Kill Session</button>
+                            <button class="btn btn-outline" onclick="takeAction('Adaptive Step-up Biometrics Enforced')">Challenge Biometrics</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div>
+                            <div class="card-header">
+                                <strong>Target Identification: CUST-1022</strong>
+                                <span class="badge badge-med">Computed Risk Vector: 45%</span>
+                            </div>
+                            <div class="item-row"><span class="label">Behavioral Biometrics Dynamic</span><span class="val">Mild Keystroke Deviation Detected</span></div>
+                            <div class="item-row"><span class="label">Endpoint Assessment</span><span class="val">Unregistered Hardware Target</span></div>
+                            <div class="xai-container">
+                                <div class="xai-title">🔎 Explainable AI (SHAP Feature Attribution Context)</div>
+                                <div class="xai-factor">⚠️ Keystroke Cadence Deviation Multiplier (+15% Risk Attribution)</div>
+                            </div>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn" onclick="takeAction('Step-up Out-of-Band MFA Dispatched')">Request Adaptive Step-Up OTP</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREEN 3: IDENTITY ASSISTED KYC FRAUD DETECTION FRAMEWORK -->
+            <div id="kyc" class="screen">
+                <h3 style="margin-bottom: 16px;">AI-Assisted Digital Onboarding Assessment (KYC Fraud Prevention)</h3>
+                <div class="card-grid">
+                    <div class="card">
+                        <div>
+                            <div class="card-header">
+                                <strong>Onboarding Application Workflow: APP-9281</strong>
+                                <span class="badge badge-high">Deepfake / Synthetic Alert</span>
+                            </div>
+                            <div class="item-row"><span class="label">Identity Registry Query State</span><span class="val" style="color:var(--success);">Database Record Match Confirmed</span></div>
+                            <div class="item-row"><span class="label">Dynamic Face Match Validation</span><span class="val">63% Vector Affinity</span></div>
+                            <div class="item-row"><span class="label">Liveness Framework Validation</span><span class="val" style="color:var(--danger);">CRITICAL FAILURE (78% Synthetic Signature)</span></div>
+                            
+                            <div class="xai-container">
+                                <div class="xai-title">🔎 KYC Explainable AI Evidence Breakdown</div>
+                                <div class="xai-factor">🛑 Synthetic Artifact Generation Found in Video Frame Layer Check</div>
+                                <div class="xai-factor">🛑 Multi-Account Device Cross-Reference Index Hit (Duplicate Registry Match)</div>
+                            </div>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-danger" onclick="takeAction('KYC Application Blocked & Fraud Logged')">Reject Application</button>
+                            <button class="btn btn-outline" onclick="takeAction('Routed to Human Operations Escalation Line')">Manual Investigator Review</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREEN 4: INSIDER THREAT ENGINE FRAMEWORK -->
+            <div id="insider" class="screen">
+                <h3 style="margin-bottom: 16px;">Continuous Enterprise User Monitoring (Insider Threat Architecture)</h3>
+                <div class="card-grid">
+                    <div class="card">
+                        <div>
+                            <div class="card-header">
+                                <strong>Privileged Employee Target: MGR-1248</strong>
+                                <span class="badge badge-high">Critical Threat Level: 96%</span>
+                            </div>
+                            <div class="item-row"><span class="label">Operational Perimeter</span><span class="val">Central Operational Registry Office</span></div>
+                            <div class="item-row"><span class="label">Observed Behavioral Anomaly</span><span class="val">Bulk Extraction Metric: 22,000 PII Consumer Entities</span></div>
+                            <div class="item-row"><span class="label">Temporal Access Signature</span><span class="val">02:17 AM Local Time (Off-Hour Violation)</span></div>
+                            
+                            <div class="xai-container">
+                                <div class="xai-title">🔎 Operational Intelligence Insight Log</div>
+                                <div class="xai-factor">🛑 Volume Extracted Exceeds Historical Rolling Standard Deviation (30 Days)</div>
+                                <div class="xai-factor">🛑 Off-Hour Connection Ingress from Non-Corporate IP Range Context</div>
+                            </div>
+                        </div>
+                        <div class="btn-group">
+                            <button class="btn btn-danger" onclick="takeAction('Privileged Role Cleared & Administrative Lockout Injected')">Revoke Privileges & Lock Account</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCREEN 5: ADAPTIVE RUNTIME RULE MANAGEMENT ENGINE -->
+            <div id="settings" class="screen">
+                <h3 style="margin-bottom: 16px;">Phase 6 Adaptive Response Policy Threshold Engine</h3>
+                <div class="card">
+                    <p style="margin-bottom: 16px; font-weight: 500; color: var(--text-muted);">
+                        Configure real-time automated behavioral mitigation actions based on the Identity Trust Score thresholds defined in the Phase 6 security blueprint.
+                    </p>
+                    
+                    <div class="policy-strip" style="background: #F0FFF4; border-left: 5px solid var(--success); color: #22543D;">
+                        <div><strong>Identity Trust Score 90 – 100: Normal Trusted Session</strong></div>
+                        <div class="badge badge-low">Allow / Passive Monitoring</div>
+                    </div>
+                    
+                    <div class="policy-strip" style="background: #F7FAFC; border-left: 5px solid var(--info); color: #2B6CB0;">
+                        <div><strong>Identity Trust Score 75 – 89: Slightly Elevated Risk</strong></div>
+                        <div class="badge" style="background:#EBF8FF; color:var(--info);">Elevate Observations / Extended Audits</div>
+                    </div>
+
+                    <div class="policy-strip" style="background: #FFFFF0; border-left: 5px solid var(--warning); color: #744210;">
+                        <div><strong>Identity Trust Score 60 – 74: Medium Risk Threshold</strong></div>
+                        <div class="badge badge-med">Force Multi-Factor MFA Verification</div>
+                    </div>
+
+                    <div class="policy-strip" style="background: #FFFAF0; border-left: 5px solid var(--primary); color: #7B341E;">
+                        <div><strong>Identity Trust Score 40 – 59: High Risk Framework</strong></div>
+                        <div class="badge" style="background:#FEEBC8; color:var(--primary);">Restrict Transactions / Inform Fraud Operations</div>
+                    </div>
+
+                    <div class="policy-strip" style="background: #FFF5F5; border-left: 5px solid var(--danger); color: #742A2A;">
+                        <div><strong>Identity Trust Score Below 40: Critical Risk Threshold</strong></div>
+                        <div class="badge badge-high">Emergency Freeze / Immediate SOC Dispatch</div>
+                    </div>
+
+                    <button class="btn" style="margin-top: 15px;" onclick="alert('Policy adjustments updated and verified across Core Banking APIs.')">Deploy Dynamic Bank Framework Thresholds</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MOBILE NATIVE SCREEN NAVIGATION BAR -->
+    <nav class="bottom-nav">
+        <a href="#" class="nav-item active" onclick="showScreen('home', this)"><i>🏠</i><div>Home</div></a>
+        <a href="#" class="nav-item" onclick="showScreen('security', this)"><i>🔐</i><div>ATO Logins</div></a>
+        <a href="#" class="nav-item" onclick="showScreen('kyc', this)"><i>🪪</i><div>AI KYC</div></a>
+        <a href="#" class="nav-item" onclick="showScreen('insider', this)"><i>👨‍💼</i><div>Staff Threat</div></a>
+        <a href="#" class="nav-item" onclick="showScreen('settings', this)"><i>⚙️</i><div>Rules</div></a>
+    </nav>
+
+    <script>
+        function showScreen(screenId, element) {
+            // Deactivate all functional panels
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            // Instantly toggle viewport selection
+            document.getElementById(screenId).classList.add('active');
+            
+            // Sync status variables simultaneously across Desktop and Mobile navigation elements
+            document.querySelectorAll('.side-item, .nav-item').forEach(nav => {
+                nav.classList.remove('active');
+                // Auto-sync highlight selection state across both layout variants
+                if(nav.innerText.toLowerCase().includes(element.innerText.toLowerCase().trim())) {
+                    nav.classList.add('active');
+                }
+            });
+            
+            element.classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function takeAction(message) {
+            alert("SECURE COMMAND INTELLIGENCE ACTIONS EXECUTED:\n" + message + "\nIncident structural telemetry logged to immutable cryptographic compliance audit ledger.");
+        }
+
+        // Live Behavioral Threat Engine Simulation Loop
+        setInterval(() => {
+            const healthEl = document.getElementById('live-health');
+            if(healthEl) {
+                let activeValue = parseInt(healthEl.innerText);
+                if(Math.random() > 0.75) {
+                    let adaptiveShift = Math.floor(Math.random() * 3) - 1;
+                    let calculatedBound = Math.min(100, Math.max(85, activeValue + adaptiveShift));
+                    healthEl.innerText = calculatedBound + "%";
+                }
+            }
+        }, 4000);
+    </script>
+</body>
+</html>
